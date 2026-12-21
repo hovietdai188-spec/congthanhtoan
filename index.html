@@ -825,7 +825,18 @@
       document.getElementById('displayAmount').textContent = formatVND(amount);
       document.getElementById('displayRawAmount').textContent = String(amount);
       document.getElementById('displayOrderCode').textContent = code;
-      document.getElementById('qrImage').src = buildSepayQrUrl(amount, code);
+const qrImg = document.getElementById('qrImage');
+qrImg.src = buildSepayQrUrl(amount, code);
+
+// Nếu ảnh SePay lỗi -> tự động đổi sang VietQR dự phòng
+qrImg.onerror = function () {
+  qrImg.onerror = null; // tránh lặp vô hạn
+  const bank = encodeURIComponent(CONFIG.BANK_CODE);
+  const acc = encodeURIComponent(CONFIG.BANK_NUMBER);
+  const owner = encodeURIComponent(CONFIG.BANK_OWNER);
+  const des = encodeURIComponent(code);
+  qrImg.src = `https://img.vietqr.io/image/${bank}-${acc}-compact2.png?amount=${amount}&addInfo=${des}&accountName=${owner}`;
+};
 
       document.getElementById('createView').classList.add('hidden');
       document.getElementById('successView').classList.add('hidden');
