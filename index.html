@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CỔNG THANH TOÁN SEPAY</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --primary: #0f62fe;
+      --primary-hover: #0043ce;
+      --primary-light: #edf5ff;
+      --success: #0e9f6e;
+      --success-bg: #ecfdf5;
+      --warning: #d97706;
+      --warning-bg: #fffbeb;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at top left, #dbeafe 0%, transparent 42%),
+        radial-gradient(circle at bottom right, #e0f2fe 0%, transparent 42%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 28px 16px 48px;
+    }
+
+    .header {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #0f62fe, #38bdf8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 22px;
+      box-shadow: 0 8px 20px rgba(15, 98, 254, 0.25);
+    }
+
+    .brand-text h1 {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-text p {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .security-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--success);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+
+    .gateway-card {
+      width: 100%;
+      max-width: 960px;
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid rgba(226, 232, 240, 0.95);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .status-bar {
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 999px;
+    }
+
+    .status-pill.waiting {
+      background: var(--warning-bg);
+      color: var(--warning);
+    }
+
+    .status-pill.success {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .status-pill.expired {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: pulse 1.4s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.25); }
+    }
+
+    .timer-box {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 500;
+    }
+
+    .timer-value {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      color: var(--text);
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .view-section {
+      padding: 32px 28px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .create-grid {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .section-title {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      letter-spacing: -0.02em;
+    }
+
+    .section-subtitle {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+      line-height: 1.55;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #334155;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      font-size: 15px;
+      color: var(--text);
+      background: #fff;
+      transition: all 0.2s ease;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(15, 98, 254, 0.12);
+    }
+
+    .quick-amounts {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .quick-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #334155;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .quick-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #0f62fe, #2563eb);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 8px 20px rgba(15, 98, 254, 0.22);
+      margin-top: 8px;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      background: linear-gradient(135deg, #0043ce, #1d4ed8);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-soft);
+      border-color: #cbd5e1;
+    }
+
+    .payment-grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    .qr-panel {
+      background: linear-gradient(180deg, #f8fbff 0%, #eff6ff 100%);
+      border: 1px solid #dbeafe;
+      border-radius: 16px;
+      padding: 24px 20px;
+      text-align: center;
+    }
+
+    .bank-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      border: 1px solid #dbeafe;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 14px;
+    }
+
+    .qr-frame {
+      background: #fff;
+      padding: 14px;
+      border-radius: 14px;
+      display: inline-block;
+      box-shadow: 0 8px 24px rgba(15, 98, 254, 0.1);
+      border: 1px solid #e2e8f0;
+      margin-bottom: 14px;
+    }
+
+    .qr-frame img {
+      width: 240px;
+      height: 240px;
+      display: block;
+      object-fit: contain;
+    }
+
+    .qr-caption {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+
+    .info-panel h2 {
+      font-size: 19px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .amount-highlight {
+      background: var(--primary-light);
+      border: 1px solid #bfdbfe;
+      border-radius: 14px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .amount-highlight span {
+      font-size: 13px;
+      color: #1e40af;
+      font-weight: 600;
+    }
+
+    .amount-highlight strong {
+      font-size: 26px;
+      color: var(--primary);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .info-list {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .info-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+    }
+
+    .info-row:last-child {
+      border-bottom: none;
+    }
+
+    .info-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      min-width: 120px;
+    }
+
+    .info-value-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .info-value {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .info-value.code {
+      color: var(--primary);
+      background: var(--primary-light);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 15px;
+    }
+
+    .copy-btn {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .copy-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .note-box {
+      background: #f8fafc;
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: #475569;
+      line-height: 1.55;
+      margin-bottom: 18px;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 12px;
+    }
+
+    .success-view {
+      text-align: center;
+      max-width: 480px;
+      margin: 10px auto;
+      padding: 12px 0;
+    }
+
+    .success-icon {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: var(--success-bg);
+      color: var(--success);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 38px;
+      margin: 0 auto 20px;
+      border: 2px solid #a7f3d0;
+    }
+
+    .success-view h2 {
+      font-size: 24px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .success-view p {
+      font-size: 14.5px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 22px;
+    }
+
+    .receipt-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+      text-align: left;
+      margin-bottom: 22px;
+    }
+
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      font-size: 14px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .receipt-row:last-child {
+      border-bottom: none;
+    }
+
+    .redirect-note {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 12px;
+    }
+
+    .footer {
+      margin-top: 24px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 820px) {
+      .payment-grid {
+        grid-template-columns: 1fr;
+      }
+      .view-section {
+        padding: 24px 18px;
+      }
+      .status-bar {
+        padding: 12px 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="brand">
+      <div class="brand-icon">₫</div>
+      <div class="brand-text">
+        <h1>CỔNG THANH TOÁN SEPAY</h1>
+        <p>Chuyển khoản ngân hàng QR tự động 24/7</p>
+      </div>
+    </div>
+    <div class="security-badge">
+      <span>●</span> Xác thực tự động thời gian thực
+    </div>
+  </header>
+
+  <main class="gateway-card">
+    <div id="statusBar" class="status-bar hidden">
+      <div id="statusPill" class="status-pill waiting">
+        <span class="pulse-dot"></span>
+        <span id="statusText">Đang chờ hệ thống ghi nhận chuyển khoản...</span>
+      </div>
+      <div class="timer-box">
+        Thời gian còn lại:
+        <span id="countdown" class="timer-value">15:00</span>
+      </div>
+    </div>
+
+    <!-- BƯỚC 1: HIỂN THỊ KHI TRUY CẬP TRỰC TIẾP (KHÔNG CÓ THAM SỐ URL) -->
+    <section id="createView" class="view-section">
+      <div class="create-grid">
+        <h2 class="section-title">Tạo giao dịch thanh toán</h2>
+        <p class="section-subtitle">
+          Nhập số tiền cần thanh toán để tạo mã QR SePay động. Khi mở từ <strong>smartclass60.com</strong> kèm tham số trên URL, hệ thống sẽ bỏ qua bước này và hiện thẳng mã QR.
+        </p>
+
+        <div class="form-group">
+          <label for="inputAmount">Số tiền thanh toán (VND)</label>
+          <input type="number" id="inputAmount" class="form-control" placeholder="Ví dụ: 100000" min="1000" step="1000" value="100000" />
+          <div class="quick-amounts">
+            <button type="button" class="quick-btn" onclick="setAmount(50000)">50.000₫</button>
+            <button type="button" class="quick-btn" onclick="setAmount(100000)">100.000₫</button>
+            <button type="button" class="quick-btn" onclick="setAmount(200000)">200.000₫</button>
+            <button type="button" class="quick-btn" onclick="setAmount(500000)">500.000₫</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="inputOrderCode">Mã đơn hàng (để trống để tự tạo)</label>
+          <input type="text" id="inputOrderCode" class="form-control" placeholder="VD: DH20261221001" />
+        </div>
+
+        <button class="btn-primary" onclick="startPayment()">
+          Tạo mã QR thanh toán ngay →
+        </button>
+      </div>
+    </section>
+
+    <!-- BƯỚC 2: HIỂN THỊ MÃ QR SEPAY -->
+    <section id="paymentView" class="view-section hidden">
+      <div class="payment-grid">
+        <div class="qr-panel">
+          <div class="bank-chip" id="bankChip">VietinBank</div>
+          <div class="qr-frame">
+            <img id="qrImage" src="" alt="Mã QR SePay thanh toán" />
+          </div>
+          <p class="qr-caption">
+            Mở ứng dụng ngân hàng bất kỳ, chọn <strong>Quét mã QR</strong> để điền sẵn số tiền và nội dung chính xác.
+          </p>
+          <button type="button" class="btn-secondary" onclick="checkPaymentStatus(true)">
+            ↻ Tôi đã chuyển khoản — Kiểm tra ngay
+          </button>
+        </div>
+
+        <div class="info-panel">
+          <h2>Thông tin chuyển khoản</h2>
+
+          <div class="amount-highlight">
+            <span>Tổng tiền cần chuyển</span>
+            <strong id="displayAmount">0₫</strong>
+          </div>
+
+          <div class="info-list">
+            <div class="info-row">
+              <span class="info-label">Ngân hàng</span>
+              <div class="info-value-wrap">
+                <span class="info-value" id="displayBankName">VietinBank</span>
+              </div>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Chủ tài khoản</span>
+              <div class="info-value-wrap">
+                <span class="info-value" id="displayBankOwner">NGUYEN VAN A</span>
+              </div>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Số tài khoản</span>
+              <div class="info-value-wrap">
+                <span class="info-value" id="displayBankNumber">0123456789</span>
+                <button class="copy-btn" onclick="copyText('displayBankNumber', 'Đã sao chép số tài khoản')">Sao chép</button>
+              </div>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Số tiền</span>
+              <div class="info-value-wrap">
+                <span class="info-value" id="displayRawAmount">100000</span>
+                <button class="copy-btn" onclick="copyText('displayRawAmount', 'Đã sao chép số tiền')">Sao chép</button>
+              </div>
+            </div>
+            <div class="info-row">
+              <span class="info-label">Nội dung CK</span>
+              <div class="info-value-wrap">
+                <span class="info-value code" id="displayOrderCode">DH000000</span>
+                <button class="copy-btn" onclick="copyText('displayOrderCode', 'Đã sao chép nội dung CK')">Sao chép</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="note-box">
+            <strong>Lưu ý quan trọng:</strong> Vui lòng giữ nguyên <strong>nội dung chuyển khoản</strong> và <strong>số tiền</strong> để hệ thống đọc trực tiếp từ sheet <code>BANKING</code> và xác nhận hoàn tất trong 1–3 giây.
+          </div>
+
+          <div class="action-row">
+            <button type="button" class="btn-secondary" onclick="goBackHome()">← Quay về SmartClass60</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BƯỚC 3: HOÀN TẤT THANH TOÁN -->
+    <section id="successView" class="view-section hidden">
+      <div class="success-view">
+        <div class="success-icon">✓</div>
+        <h2>Thanh toán thành công!</h2>
+        <p>Hệ thống đã đối soát và ghi nhận giao dịch của bạn. Cảm ơn bạn đã sử dụng dịch vụ.</p>
+
+        <div class="receipt-box">
+          <div class="receipt-row">
+            <span>Mã đơn hàng</span>
+            <strong id="receiptCode">-</strong>
+          </div>
+          <div class="receipt-row">
+            <span>Số tiền đã nhận</span>
+            <strong id="receiptAmount" style="color: var(--success);">-</strong>
+          </div>
+          <div class="receipt-row">
+            <span>Thời gian xác nhận</span>
+            <strong id="receiptTime">-</strong>
+          </div>
+        </div>
+
+        <button class="btn-primary" onclick="returnToWebsiteA()">
+          ← Trở về SmartClass60
+        </button>
+        <p class="redirect-note">
+          Tự động quay về trang chủ sau <strong id="redirectSec">5</strong> giây...
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Hỗ trợ kỹ thuật &amp; đối soát giao dịch: <strong id="supportHotline">09xx.xxx.xxx</strong><br />
+    © 2026 CỔNG THANH TOÁN SEPAY
+  </footer>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    /**
+     * CẤU HÌNH ĐÃ GẮN SẴN GOOGLE APPS SCRIPT API CỦA BẠN
+     * Các thông tin ngân hàng sẽ tự động đồng bộ từ tab CAU_HINH trong Google Sheet.
+     */
+    const CONFIG = {
+      APPS_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbxU_WQsfviAjxCxCmzfbBd1Q1frHvShUwzl_4srLNv0IMeqky-J4DhdWSsAe3GTN-ldNw/exec',
+      BANK_CODE: 'ICB',
+      BANK_NAME: 'VietinBank',
+      BANK_NUMBER: '0123456789',
+      BANK_OWNER: 'NGUYEN VAN A',
+      SEPAY_QR_BASE_URL: 'https://qr.sepay.vn/img',
+      SEPAY_QR_TEMPLATE: 'compact',
+      PAYMENT_PREFIX: 'DH',
+      TIMEOUT_MINUTES: 15,
+      POLLING_INTERVAL_SEC: 3,
+      DEFAULT_RETURN_URL: 'https://www.smartclass60.com/',
+      HOTLINE_SUPPORT: '09xx.xxx.xxx'
+    };
+
+    let activeReturnUrl = CONFIG.DEFAULT_RETURN_URL;
+    let currentOrder = { code: '', amount: 0 };
+    let countdownTimer = null;
+    let pollingTimer = null;
+    let redirectTimer = null;
+    let remainingSeconds = 0;
+
+    // Tải cấu hình mới nhất từ tab CAU_HINH qua Apps Script
+    async function loadConfigFromSheet() {
+      try {
+        const res = await fetch(`${CONFIG.APPS_SCRIPT_URL}?action=config&_t=${Date.now()}`, { cache: 'no-store' });
+        const data = await res.json();
+        if (data && data.status === 'ok' && data.config) {
+          Object.assign(CONFIG, data.config);
+          document.getElementById('supportHotline').textContent = CONFIG.HOTLINE_SUPPORT || '09xx.xxx.xxx';
+        }
+      } catch (err) {
+        console.warn('Dùng cấu hình dự phòng:', err);
+      }
+    }
+
+    function setAmount(val) {
+      document.getElementById('inputAmount').value = val;
+    }
+
+    function formatVND(num) {
+      return Number(num).toLocaleString('vi-VN') + '₫';
+    }
+
+    function generateOrderCode() {
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`;
+      const rand = Math.floor(100 + Math.random() * 900);
+      return `${CONFIG.PAYMENT_PREFIX}${stamp}${rand}`;
+    }
+
+    function buildSepayQrUrl(amount, code) {
+      const params = new URLSearchParams({
+        acc: CONFIG.BANK_NUMBER,
+        bank: CONFIG.BANK_CODE,
+        amount: String(amount),
+        des: code,
+        template: CONFIG.SEPAY_QR_TEMPLATE || 'compact'
+      });
+      return `${CONFIG.SEPAY_QR_BASE_URL}?${params.toString()}`;
+    }
+
+    function startPayment() {
+      const amount = Number(document.getElementById('inputAmount').value);
+      if (!amount || amount < 1000) {
+        showToast('Vui lòng nhập số tiền tối thiểu 1.000₫');
+        return;
+      }
+
+      const customCode = document.getElementById('inputOrderCode').value.trim().toUpperCase();
+      const code = customCode || generateOrderCode();
+      currentOrder = { code, amount };
+
+      document.getElementById('bankChip').textContent = CONFIG.BANK_NAME;
+      document.getElementById('displayBankName').textContent = CONFIG.BANK_NAME;
+      document.getElementById('displayBankOwner').textContent = CONFIG.BANK_OWNER;
+      document.getElementById('displayBankNumber').textContent = CONFIG.BANK_NUMBER;
+      document.getElementById('displayAmount').textContent = formatVND(amount);
+      document.getElementById('displayRawAmount').textContent = String(amount);
+      document.getElementById('displayOrderCode').textContent = code;
+      document.getElementById('qrImage').src = buildSepayQrUrl(amount, code);
+
+      document.getElementById('createView').classList.add('hidden');
+      document.getElementById('successView').classList.add('hidden');
+      document.getElementById('paymentView').classList.remove('hidden');
+      document.getElementById('statusBar').classList.remove('hidden');
+
+      setStatus('waiting', 'Đang chờ hệ thống ghi nhận chuyển khoản...');
+      startCountdown(Number(CONFIG.TIMEOUT_MINUTES || 15) * 60);
+      startPolling();
+    }
+
+    function setStatus(type, text) {
+      const pill = document.getElementById('statusPill');
+      pill.className = `status-pill ${type}`;
+      document.getElementById('statusText').textContent = text;
+    }
+
+    function startCountdown(seconds) {
+      clearInterval(countdownTimer);
+      remainingSeconds = seconds;
+      updateCountdownUI();
+      countdownTimer = setInterval(() => {
+        remainingSeconds--;
+        if (remainingSeconds <= 0) {
+          clearInterval(countdownTimer);
+          clearInterval(pollingTimer);
+          setStatus('expired', 'Phiên thanh toán đã hết hạn');
+          document.getElementById('countdown').textContent = '00:00';
+          return;
+        }
+        updateCountdownUI();
+      }, 1000);
+    }
+
+    function updateCountdownUI() {
+      const m = String(Math.floor(remainingSeconds / 60)).padStart(2, '0');
+      const s = String(remainingSeconds % 60).padStart(2, '0');
+      document.getElementById('countdown').textContent = `${m}:${s}`;
+    }
+
+    function startPolling() {
+      clearInterval(pollingTimer);
+      const intervalMs = Math.max(2, Number(CONFIG.POLLING_INTERVAL_SEC || 3)) * 1000;
+      pollingTimer = setInterval(() => checkPaymentStatus(false), intervalMs);
+      checkPaymentStatus(false);
+    }
+
+    async function checkPaymentStatus(isManual = false) {
+      try {
+        const url = `${CONFIG.APPS_SCRIPT_URL}?action=check&code=${encodeURIComponent(currentOrder.code)}&amount=${encodeURIComponent(currentOrder.amount)}&_t=${Date.now()}`;
+        const res = await fetch(url, { cache: 'no-store' });
+        const data = await res.json();
+
+        if (data && data.paid === true) {
+          clearInterval(countdownTimer);
+          clearInterval(pollingTimer);
+          showSuccessScreen(data.transactionTime || new Date().toLocaleString('vi-VN'));
+        } else if (isManual) {
+          showToast('Chưa thấy giao dịch trên sheet BANKING, vui lòng chờ thêm vài giây...');
+        }
+      } catch (err) {
+        if (isManual) showToast('Không kết nối được tới máy chủ đối soát Apps Script');
+      }
+    }
+
+    function showSuccessScreen(timeText) {
+      setStatus('success', 'Thanh toán hoàn tất!');
+      document.getElementById('paymentView').classList.add('hidden');
+      document.getElementById('successView').classList.remove('hidden');
+      document.getElementById('receiptCode').textContent = currentOrder.code;
+      document.getElementById('receiptAmount').textContent = formatVND(currentOrder.amount);
+      document.getElementById('receiptTime').textContent = timeText;
+
+      let sec = 5;
+      document.getElementById('redirectSec').textContent = sec;
+      clearInterval(redirectTimer);
+      redirectTimer = setInterval(() => {
+        sec--;
+        document.getElementById('redirectSec').textContent = sec;
+        if (sec <= 0) returnToWebsiteA();
+      }, 1000);
+    }
+
+    function returnToWebsiteA() {
+      clearInterval(redirectTimer);
+      const url = new URL(activeReturnUrl);
+      url.searchParams.set('payment_status', 'success');
+      url.searchParams.set('code', currentOrder.code);
+      url.searchParams.set('amount', currentOrder.amount);
+      window.location.href = url.toString();
+    }
+
+    function goBackHome() {
+      clearInterval(countdownTimer);
+      clearInterval(pollingTimer);
+      clearInterval(redirectTimer);
+      window.location.href = activeReturnUrl;
+    }
+
+    function copyText(elementId, message) {
+      const text = document.getElementById(elementId).textContent.trim();
+      navigator.clipboard.writeText(text).then(() => showToast(message));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    // Khởi tạo: tải cấu hình từ Sheet trước, sau đó đọc tham số URL từ smartclass60.com
+    window.addEventListener('DOMContentLoaded', async () => {
+      document.getElementById('supportHotline').textContent = CONFIG.HOTLINE_SUPPORT;
+      await loadConfigFromSheet();
+
+      const params = new URLSearchParams(window.location.search);
+      const amountParam = params.get('amount');
+      const codeParam = params.get('code') || params.get('des');
+      const bankParam = params.get('bank');
+      const accParam = params.get('acc');
+      const nameParam = params.get('name');
+      const returnParam = params.get('return_url');
+
+      if (bankParam) {
+        CONFIG.BANK_CODE = bankParam;
+        CONFIG.BANK_NAME = bankParam === 'ICB' ? 'VietinBank' : bankParam;
+      }
+      if (accParam) CONFIG.BANK_NUMBER = accParam;
+      if (nameParam) CONFIG.BANK_OWNER = nameParam;
+      if (returnParam) activeReturnUrl = returnParam;
+
+      if (amountParam && codeParam) {
+        document.getElementById('inputAmount').value = Number(amountParam);
+        document.getElementById('inputOrderCode').value = codeParam.trim().toUpperCase();
+        startPayment();
+      }
+    });
+  </script>
+</body>
+</html>
