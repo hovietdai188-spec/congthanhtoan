@@ -430,7 +430,7 @@
       padding: 4px 10px;
       border-radius: 8px;
       font-family: monospace;
-      font-size: 15px;
+      font-size: 14.5px;
     }
 
     .copy-btn {
@@ -599,12 +599,12 @@
       </div>
     </div>
 
-    <!-- BƯỚC 1: HIỂN THỊ KHI TRUY CẬP TRỰC TIẾP (KHÔNG CÓ THAM SỐ URL) -->
+    <!-- BƯỚC 1: TẠO GIAO DỊCH (CHỈ HIỆN KHI MỞ TRỰC TIẾP) -->
     <section id="createView" class="view-section">
       <div class="create-grid">
         <h2 class="section-title">Tạo giao dịch thanh toán</h2>
         <p class="section-subtitle">
-          Nhập số tiền cần thanh toán để tạo mã QR SePay động. Khi mở từ <strong>smartclass60.com</strong> kèm tham số trên URL, hệ thống sẽ bỏ qua bước này và hiện thẳng mã QR.
+          Nhập số tiền cần thanh toán để tạo mã QR SePay động. Hệ thống sẽ tự động thêm tiền tố bắt buộc <strong>SEVQR</strong> vào đầu nội dung chuyển khoản để nhận diện giao dịch.
         </p>
 
         <div class="form-group">
@@ -683,14 +683,14 @@
             <div class="info-row">
               <span class="info-label">Nội dung CK</span>
               <div class="info-value-wrap">
-                <span class="info-value code" id="displayOrderCode">DH000000</span>
+                <span class="info-value code" id="displayOrderCode">SEVQR DH000000</span>
                 <button class="copy-btn" onclick="copyText('displayOrderCode', 'Đã sao chép nội dung CK')">Sao chép</button>
               </div>
             </div>
           </div>
 
           <div class="note-box">
-            <strong>Lưu ý quan trọng:</strong> Vui lòng giữ nguyên <strong>nội dung chuyển khoản</strong> và <strong>số tiền</strong> để hệ thống đọc trực tiếp từ sheet <code>BANKING</code> và xác nhận hoàn tất trong 1–3 giây.
+            <strong>Lưu ý bắt buộc:</strong> Vui lòng giữ nguyên cụm <strong>SEVQR</strong> ở đầu nội dung chuyển khoản và đúng số tiền để hệ thống SePay định tuyến giao dịch về sheet <code>BANKING</code> và xác nhận hoàn tất trong 1–3 giây.
           </div>
 
           <div class="action-row">
@@ -741,8 +741,7 @@
 
   <script>
     /**
-     * CẤU HÌNH ĐÃ GẮN SẴN GOOGLE APPS SCRIPT API CỦA BẠN
-     * Các thông tin ngân hàng sẽ tự động đồng bộ từ tab CAU_HINH trong Google Sheet.
+     * CẤU HÌNH HỆ THỐNG (TỰ ĐỘNG ĐỌC TỪ TAB CAU_HINH QUA APPS SCRIPT)
      */
     const CONFIG = {
       APPS_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbxU_WQsfviAjxCxCmzfbBd1Q1frHvShUwzl_4srLNv0IMeqky-J4DhdWSsAe3GTN-ldNw/exec',
@@ -752,6 +751,7 @@
       BANK_OWNER: 'NGUYEN VAN A',
       SEPAY_QR_BASE_URL: 'https://qr.sepay.vn/img',
       SEPAY_QR_TEMPLATE: 'compact',
+      SEPAY_REQUIRED_PREFIX: 'SEVQR', // Bắt buộc ở đầu nội dung CK cho VietinBank cá nhân/HKD
       PAYMENT_PREFIX: 'DH',
       TIMEOUT_MINUTES: 15,
       POLLING_INTERVAL_SEC: 3,
@@ -760,11 +760,31 @@
     };
 
     let activeReturnUrl = CONFIG.DEFAULT_RETURN_URL;
-    let currentOrder = { code: '', amount: 0 };
+    let currentOrder = { rawCode: '', transferContent: '', amount: 0 };
     let countdownTimer = null;
     let pollingTimer = null;
     let redirectTimer = null;
     let remainingSeconds = 0;
+
+    // Chuẩn hóa mã ngân hàng (tự động sửa lỗi ICBV -> ICB)
+    function normalizeBankCode(code) {
+      let c = String(code || 'ICB').trim().toUpperCase();
+      if (c === 'ICBV' || c === 'VIETINBANK' || c === 'CTG') return 'ICB';
+      return c;
+    }
+
+    // Đảm bảo nội dung CK luôn có "SEVQR " ở đầu (không bị lặp 2 lần)
+    function buildTransferContent(rawCode) {
+      const clean = String(rawCode || '').trim().toUpperCase();
+      const prefix = CONFIG.SEPAY_REQUIRED_PREFIX;
+      if (clean.startsWith(prefix + ' ') || clean === prefix) {
+        return clean;
+      }
+      if (clean.startsWith(prefix)) {
+        return `${prefix} ${clean.slice(prefix.length).trim()}`;
+      }
+      return `${prefix} ${clean}`;
+    }
 
     // Tải cấu hình mới nhất từ tab CAU_HINH qua Apps Script
     async function loadConfigFromSheet() {
@@ -773,6 +793,7 @@
         const data = await res.json();
         if (data && data.status === 'ok' && data.config) {
           Object.assign(CONFIG, data.config);
+          CONFIG.BANK_CODE = normalizeBankCode(CONFIG.BANK_CODE);
           document.getElementById('supportHotline').textContent = CONFIG.HOTLINE_SUPPORT || '09xx.xxx.xxx';
         }
       } catch (err) {
@@ -796,48 +817,70 @@
       return `${CONFIG.PAYMENT_PREFIX}${stamp}${rand}`;
     }
 
-    function buildSepayQrUrl(amount, code) {
+    // Tạo URL ảnh QR SePay (lọc sạch dữ liệu để tránh vỡ ảnh)
+    function buildSepayQrUrl(amount, transferContent) {
+      const cleanAcc = String(CONFIG.BANK_NUMBER || '').replace(/\s+/g, '');
+      const cleanBank = normalizeBankCode(CONFIG.BANK_CODE);
+      const cleanAmount = String(amount || '').replace(/[^\d]/g, '');
+      const cleanDes = String(transferContent || '').trim();
+
       const params = new URLSearchParams({
-        acc: CONFIG.BANK_NUMBER,
-        bank: CONFIG.BANK_CODE,
-        amount: String(amount),
-        des: code,
+        acc: cleanAcc,
+        bank: cleanBank,
+        amount: cleanAmount,
+        des: cleanDes,
         template: CONFIG.SEPAY_QR_TEMPLATE || 'compact'
       });
-      return `${CONFIG.SEPAY_QR_BASE_URL}?${params.toString()}`;
+
+      const baseUrl = String(CONFIG.SEPAY_QR_BASE_URL || 'https://qr.sepay.vn/img').replace(/\/+$/, '');
+      return `${baseUrl}?${params.toString()}`;
+    }
+
+    // Tạo URL ảnh VietQR dự phòng khi SePay lỗi
+    function buildVietQrFallbackUrl(amount, transferContent) {
+      const bank = encodeURIComponent(normalizeBankCode(CONFIG.BANK_CODE));
+      const acc = encodeURIComponent(String(CONFIG.BANK_NUMBER || '').replace(/\s+/g, ''));
+      const owner = encodeURIComponent(String(CONFIG.BANK_OWNER || '').trim());
+      const des = encodeURIComponent(String(transferContent || '').trim());
+      const cleanAmount = String(amount || '').replace(/[^\d]/g, '');
+      return `https://img.vietqr.io/image/${bank}-${acc}-compact2.png?amount=${cleanAmount}&addInfo=${des}&accountName=${owner}`;
     }
 
     function startPayment() {
-      const amount = Number(document.getElementById('inputAmount').value);
+      const amount = Number(String(document.getElementById('inputAmount').value).replace(/[^\d]/g, ''));
       if (!amount || amount < 1000) {
         showToast('Vui lòng nhập số tiền tối thiểu 1.000₫');
         return;
       }
 
-      const customCode = document.getElementById('inputOrderCode').value.trim().toUpperCase();
-      const code = customCode || generateOrderCode();
-      currentOrder = { code, amount };
+      const inputCode = document.getElementById('inputOrderCode').value.trim().toUpperCase();
+      const rawCode = inputCode || generateOrderCode();
+      const transferContent = buildTransferContent(rawCode);
 
+      currentOrder = {
+        rawCode: rawCode.replace(/^SEVQR\s+/i, '').trim(),
+        transferContent,
+        amount
+      };
+
+      // Cập nhật thông tin hiển thị
       document.getElementById('bankChip').textContent = CONFIG.BANK_NAME;
       document.getElementById('displayBankName').textContent = CONFIG.BANK_NAME;
       document.getElementById('displayBankOwner').textContent = CONFIG.BANK_OWNER;
-      document.getElementById('displayBankNumber').textContent = CONFIG.BANK_NUMBER;
+      document.getElementById('displayBankNumber').textContent = String(CONFIG.BANK_NUMBER || '').replace(/\s+/g, '');
       document.getElementById('displayAmount').textContent = formatVND(amount);
       document.getElementById('displayRawAmount').textContent = String(amount);
-      document.getElementById('displayOrderCode').textContent = code;
-const qrImg = document.getElementById('qrImage');
-qrImg.src = buildSepayQrUrl(amount, code);
+      document.getElementById('displayOrderCode').textContent = transferContent;
 
-// Nếu ảnh SePay lỗi -> tự động đổi sang VietQR dự phòng
-qrImg.onerror = function () {
-  qrImg.onerror = null; // tránh lặp vô hạn
-  const bank = encodeURIComponent(CONFIG.BANK_CODE);
-  const acc = encodeURIComponent(CONFIG.BANK_NUMBER);
-  const owner = encodeURIComponent(CONFIG.BANK_OWNER);
-  const des = encodeURIComponent(code);
-  qrImg.src = `https://img.vietqr.io/image/${bank}-${acc}-compact2.png?amount=${amount}&addInfo=${des}&accountName=${owner}`;
-};
+      // Gán ảnh QR SePay + fallback sang VietQR nếu lỗi
+      const qrImg = document.getElementById('qrImage');
+      qrImg.onerror = function () {
+        qrImg.onerror = null; // tránh lặp vô hạn
+        qrImg.src = buildVietQrFallbackUrl(amount, transferContent);
+      };
+      qrImg.src = buildSepayQrUrl(amount, transferContent);
 
+      // Chuyển màn hình
       document.getElementById('createView').classList.add('hidden');
       document.getElementById('successView').classList.add('hidden');
       document.getElementById('paymentView').classList.remove('hidden');
@@ -886,7 +929,8 @@ qrImg.onerror = function () {
 
     async function checkPaymentStatus(isManual = false) {
       try {
-        const url = `${CONFIG.APPS_SCRIPT_URL}?action=check&code=${encodeURIComponent(currentOrder.code)}&amount=${encodeURIComponent(currentOrder.amount)}&_t=${Date.now()}`;
+        // Đối soát theo mã đơn hàng gốc (khớp dù BANKING lưu "SEVQR DH..." hay "DH...")
+        const url = `${CONFIG.APPS_SCRIPT_URL}?action=check&code=${encodeURIComponent(currentOrder.rawCode)}&amount=${encodeURIComponent(currentOrder.amount)}&_t=${Date.now()}`;
         const res = await fetch(url, { cache: 'no-store' });
         const data = await res.json();
 
@@ -906,7 +950,7 @@ qrImg.onerror = function () {
       setStatus('success', 'Thanh toán hoàn tất!');
       document.getElementById('paymentView').classList.add('hidden');
       document.getElementById('successView').classList.remove('hidden');
-      document.getElementById('receiptCode').textContent = currentOrder.code;
+      document.getElementById('receiptCode').textContent = currentOrder.transferContent;
       document.getElementById('receiptAmount').textContent = formatVND(currentOrder.amount);
       document.getElementById('receiptTime').textContent = timeText;
 
@@ -924,7 +968,7 @@ qrImg.onerror = function () {
       clearInterval(redirectTimer);
       const url = new URL(activeReturnUrl);
       url.searchParams.set('payment_status', 'success');
-      url.searchParams.set('code', currentOrder.code);
+      url.searchParams.set('code', currentOrder.rawCode);
       url.searchParams.set('amount', currentOrder.amount);
       window.location.href = url.toString();
     }
@@ -962,15 +1006,15 @@ qrImg.onerror = function () {
       const returnParam = params.get('return_url');
 
       if (bankParam) {
-        CONFIG.BANK_CODE = bankParam;
-        CONFIG.BANK_NAME = bankParam === 'ICB' ? 'VietinBank' : bankParam;
+        CONFIG.BANK_CODE = normalizeBankCode(bankParam);
+        CONFIG.BANK_NAME = CONFIG.BANK_CODE === 'ICB' ? 'VietinBank' : CONFIG.BANK_CODE;
       }
-      if (accParam) CONFIG.BANK_NUMBER = accParam;
+      if (accParam) CONFIG.BANK_NUMBER = String(accParam).replace(/\s+/g, '');
       if (nameParam) CONFIG.BANK_OWNER = nameParam;
       if (returnParam) activeReturnUrl = returnParam;
 
       if (amountParam && codeParam) {
-        document.getElementById('inputAmount').value = Number(amountParam);
+        document.getElementById('inputAmount').value = Number(String(amountParam).replace(/[^\d]/g, ''));
         document.getElementById('inputOrderCode').value = codeParam.trim().toUpperCase();
         startPayment();
       }
