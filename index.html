@@ -190,6 +190,41 @@
       display: none !important;
     }
 
+    /* Loading View */
+    .loading-view {
+      text-align: center;
+      padding: 64px 20px;
+      max-width: 460px;
+      margin: 0 auto;
+    }
+
+    .spinner {
+      width: 52px;
+      height: 52px;
+      border: 4px solid #dbeafe;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      margin: 0 auto 20px;
+      animation: spin 0.85s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loading-view h2 {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .loading-view p {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
     .create-grid {
       max-width: 520px;
       margin: 0 auto;
@@ -599,8 +634,15 @@
       </div>
     </div>
 
-    <!-- BƯỚC 1: TẠO GIAO DỊCH (CHỈ HIỆN KHI MỞ TRỰC TIẾP) -->
-    <section id="createView" class="view-section">
+    <!-- MÀN HÌNH ĐANG TẢI THÔNG TIN THANH TOÁN (HIỆN NGAY KHI TỪ WEB A CHUYỂN SANG) -->
+    <section id="loadingView" class="view-section loading-view hidden">
+      <div class="spinner"></div>
+      <h2>Đang tải thông tin thanh toán...</h2>
+      <p>Hệ thống đang khởi tạo mã QR SePay và đồng bộ cấu hình ngân hàng. Vui lòng chờ trong giây lát.</p>
+    </section>
+
+    <!-- BƯỚC 1: TẠO GIAO DỊCH (CHỈ HIỆN KHI MỞ TRỰC TIẾP KHÔNG CÓ THAM SỐ URL) -->
+    <section id="createView" class="view-section hidden">
       <div class="create-grid">
         <h2 class="section-title">Tạo giao dịch thanh toán</h2>
         <p class="section-subtitle">
@@ -766,6 +808,13 @@
     let redirectTimer = null;
     let remainingSeconds = 0;
 
+    // Hiện đúng 1 màn hình duy nhất, ẩn tất cả các màn hình còn lại
+    function showOnlyView(viewId) {
+      ['loadingView', 'createView', 'paymentView', 'successView'].forEach(id => {
+        document.getElementById(id).classList.toggle('hidden', id !== viewId);
+      });
+    }
+
     // Chuẩn hóa mã ngân hàng (tự động sửa lỗi ICBV -> ICB)
     function normalizeBankCode(code) {
       let c = String(code || 'ICB').trim().toUpperCase();
@@ -880,10 +929,8 @@
       };
       qrImg.src = buildSepayQrUrl(amount, transferContent);
 
-      // Chuyển màn hình
-      document.getElementById('createView').classList.add('hidden');
-      document.getElementById('successView').classList.add('hidden');
-      document.getElementById('paymentView').classList.remove('hidden');
+      // Chuyển màn hình sang QR thanh toán
+      showOnlyView('paymentView');
       document.getElementById('statusBar').classList.remove('hidden');
 
       setStatus('waiting', 'Đang chờ hệ thống ghi nhận chuyển khoản...');
@@ -929,7 +976,6 @@
 
     async function checkPaymentStatus(isManual = false) {
       try {
-        // Đối soát theo mã đơn hàng gốc (khớp dù BANKING lưu "SEVQR DH..." hay "DH...")
         const url = `${CONFIG.APPS_SCRIPT_URL}?action=check&code=${encodeURIComponent(currentOrder.rawCode)}&amount=${encodeURIComponent(currentOrder.amount)}&_t=${Date.now()}`;
         const res = await fetch(url, { cache: 'no-store' });
         const data = await res.json();
@@ -948,8 +994,7 @@
 
     function showSuccessScreen(timeText) {
       setStatus('success', 'Thanh toán hoàn tất!');
-      document.getElementById('paymentView').classList.add('hidden');
-      document.getElementById('successView').classList.remove('hidden');
+      showOnlyView('successView');
       document.getElementById('receiptCode').textContent = currentOrder.transferContent;
       document.getElementById('receiptAmount').textContent = formatVND(currentOrder.amount);
       document.getElementById('receiptTime').textContent = timeText;
@@ -992,10 +1037,9 @@
       setTimeout(() => el.classList.remove('show'), 2400);
     }
 
-    // Khởi tạo: tải cấu hình từ Sheet trước, sau đó đọc tham số URL từ smartclass60.com
+    // Khởi tạo NGAY LẬP TỨC: nếu URL có tham số từ Web A -> hiện màn hình "Đang tải thông tin thanh toán..." trước khi gọi API
     window.addEventListener('DOMContentLoaded', async () => {
       document.getElementById('supportHotline').textContent = CONFIG.HOTLINE_SUPPORT;
-      await loadConfigFromSheet();
 
       const params = new URLSearchParams(window.location.search);
       const amountParam = params.get('amount');
@@ -1005,18 +1049,26 @@
       const nameParam = params.get('name');
       const returnParam = params.get('return_url');
 
-      if (bankParam) {
-        CONFIG.BANK_CODE = normalizeBankCode(bankParam);
-        CONFIG.BANK_NAME = CONFIG.BANK_CODE === 'ICB' ? 'VietinBank' : CONFIG.BANK_CODE;
-      }
-      if (accParam) CONFIG.BANK_NUMBER = String(accParam).replace(/\s+/g, '');
-      if (nameParam) CONFIG.BANK_OWNER = nameParam;
-      if (returnParam) activeReturnUrl = returnParam;
-
       if (amountParam && codeParam) {
+        // Hiện ngay màn hình tải, tuyệt đối không nháy form trang chủ
+        showOnlyView('loadingView');
+        await loadConfigFromSheet();
+
+        if (bankParam) {
+          CONFIG.BANK_CODE = normalizeBankCode(bankParam);
+          CONFIG.BANK_NAME = CONFIG.BANK_CODE === 'ICB' ? 'VietinBank' : CONFIG.BANK_CODE;
+        }
+        if (accParam) CONFIG.BANK_NUMBER = String(accParam).replace(/\s+/g, '');
+        if (nameParam) CONFIG.BANK_OWNER = nameParam;
+        if (returnParam) activeReturnUrl = returnParam;
+
         document.getElementById('inputAmount').value = Number(String(amountParam).replace(/[^\d]/g, ''));
         document.getElementById('inputOrderCode').value = codeParam.trim().toUpperCase();
         startPayment();
+      } else {
+        // Mở trực tiếp trang chủ cổng thanh toán
+        showOnlyView('createView');
+        await loadConfigFromSheet();
       }
     });
   </script>
