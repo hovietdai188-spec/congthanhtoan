@@ -6,26 +6,32 @@
   <title>CỔNG THANH TOÁN SEPAY</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #f4f7fb;
+      --bg: #f1f5fb;
       --surface: #ffffff;
       --surface-soft: #f8fafc;
       --primary: #0f62fe;
-      --primary-hover: #0043ce;
-      --primary-light: #edf5ff;
-      --success: #0e9f6e;
+      --primary-dark: #0043ce;
+      --primary-soft: #edf4ff;
+      --primary-border: #c7dcff;
+      --success: #059669;
       --success-bg: #ecfdf5;
+      --success-border: #a7f3d0;
       --warning: #d97706;
       --warning-bg: #fffbeb;
+      --warning-border: #fde68a;
       --danger: #dc2626;
       --danger-bg: #fef2f2;
       --text: #0f172a;
+      --text-secondary: #475569;
       --text-muted: #64748b;
       --border: #e2e8f0;
-      --shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
-      --radius: 22px;
+      --shadow-lg: 0 24px 60px -15px rgba(15, 23, 42, 0.12), 0 4px 16px -4px rgba(15, 98, 254, 0.06);
+      --radius-xl: 26px;
+      --radius-lg: 18px;
+      --radius-md: 12px;
     }
 
     * {
@@ -37,8 +43,8 @@
 
     body {
       background:
-        radial-gradient(circle at top left, #dbeafe 0%, transparent 42%),
-        radial-gradient(circle at bottom right, #e0f2fe 0%, transparent 42%),
+        radial-gradient(ellipse 80% 50% at 15% -10%, rgba(15, 98, 254, 0.14), transparent),
+        radial-gradient(ellipse 70% 50% at 85% 110%, rgba(14, 165, 233, 0.14), transparent),
         var(--bg);
       color: var(--text);
       min-height: 100vh;
@@ -48,13 +54,14 @@
       padding: 28px 16px 48px;
     }
 
+    /* Header */
     .header {
       width: 100%;
-      max-width: 960px;
+      max-width: 980px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
       flex-wrap: wrap;
       gap: 12px;
     }
@@ -62,62 +69,133 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
     }
 
     .brand-icon {
-      width: 46px;
-      height: 46px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, #0f62fe, #38bdf8);
+      width: 48px;
+      height: 48px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #0f62fe 0%, #38bdf8 100%);
       display: flex;
       align-items: center;
       justify-content: center;
       color: #fff;
       font-weight: 800;
       font-size: 22px;
-      box-shadow: 0 8px 20px rgba(15, 98, 254, 0.25);
+      box-shadow: 0 10px 24px -6px rgba(15, 98, 254, 0.45);
     }
 
     .brand-text h1 {
       font-size: 20px;
       font-weight: 800;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.025em;
+      color: var(--text);
     }
 
     .brand-text p {
       font-size: 13px;
       color: var(--text-muted);
+      margin-top: 1px;
     }
 
     .security-badge {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      background: #fff;
-      border: 1px solid var(--border);
-      padding: 8px 14px;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(167, 243, 208, 0.9);
+      padding: 8px 15px;
       border-radius: 999px;
       font-size: 12.5px;
       font-weight: 600;
       color: var(--success);
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
     }
 
+    .security-badge svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    /* Main Card */
     .gateway-card {
       width: 100%;
-      max-width: 960px;
+      max-width: 980px;
       background: var(--surface);
-      border-radius: var(--radius);
+      border-radius: var(--radius-xl);
       border: 1px solid rgba(226, 232, 240, 0.95);
-      box-shadow: var(--shadow);
+      box-shadow: var(--shadow-lg);
       overflow: hidden;
     }
 
+    /* Stepper */
+    .stepper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 16px 24px;
+      background: #fafcff;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: #475569;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      transition: all 0.25s ease;
+    }
+
+    .step.active {
+      color: var(--primary);
+    }
+
+    .step.active .step-num {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 0 0 4px rgba(15, 98, 254, 0.15);
+    }
+
+    .step.done {
+      color: var(--success);
+    }
+
+    .step.done .step-num {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .step-divider {
+      width: 36px;
+      height: 2px;
+      background: var(--border);
+      border-radius: 99px;
+    }
+
+    /* Status Bar */
     .status-bar {
       background: var(--surface-soft);
       border-bottom: 1px solid var(--border);
-      padding: 14px 28px;
+      padding: 13px 28px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -131,23 +209,27 @@
       gap: 8px;
       font-size: 13px;
       font-weight: 600;
-      padding: 6px 13px;
+      padding: 6px 14px;
       border-radius: 999px;
+      border: 1px solid transparent;
     }
 
     .status-pill.waiting {
       background: var(--warning-bg);
       color: var(--warning);
+      border-color: var(--warning-border);
     }
 
     .status-pill.success {
       background: var(--success-bg);
       color: var(--success);
+      border-color: var(--success-border);
     }
 
     .status-pill.expired {
       background: var(--danger-bg);
       color: var(--danger);
+      border-color: #fecaca;
     }
 
     .pulse-dot {
@@ -160,12 +242,12 @@
 
     @keyframes pulse {
       0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(1.25); }
+      50% { opacity: 0.35; transform: scale(1.3); }
     }
 
     .timer-box {
-      font-size: 13.5px;
-      color: var(--text-muted);
+      font-size: 13px;
+      color: var(--text-secondary);
       display: flex;
       align-items: center;
       gap: 8px;
@@ -173,17 +255,26 @@
     }
 
     .timer-value {
-      font-variant-numeric: tabular-nums;
+      font-family: 'JetBrains Mono', monospace;
       font-weight: 700;
       color: var(--text);
       background: #fff;
       border: 1px solid var(--border);
-      padding: 4px 10px;
+      padding: 5px 11px;
       border-radius: 8px;
+      font-size: 13.5px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
     }
 
+    /* Views */
     .view-section {
-      padding: 32px 28px;
+      padding: 34px 32px;
+      animation: fadeUp 0.3s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .hidden {
@@ -193,19 +284,38 @@
     /* Loading View */
     .loading-view {
       text-align: center;
-      padding: 64px 20px;
+      padding: 72px 20px;
       max-width: 460px;
       margin: 0 auto;
     }
 
+    .spinner-wrap {
+      position: relative;
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 24px;
+    }
+
     .spinner {
-      width: 52px;
-      height: 52px;
-      border: 4px solid #dbeafe;
+      width: 64px;
+      height: 64px;
+      border: 4px solid #e0edff;
       border-top-color: var(--primary);
       border-radius: 50%;
-      margin: 0 auto 20px;
-      animation: spin 0.85s linear infinite;
+      animation: spin 0.8s linear infinite;
+    }
+
+    .spinner-inner {
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      background: var(--primary-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 16px;
     }
 
     @keyframes spin {
@@ -213,58 +323,80 @@
     }
 
     .loading-view h2 {
-      font-size: 20px;
-      font-weight: 700;
+      font-size: 21px;
+      font-weight: 800;
       color: var(--text);
       margin-bottom: 8px;
+      letter-spacing: -0.02em;
     }
 
     .loading-view p {
       font-size: 14px;
       color: var(--text-muted);
-      line-height: 1.55;
+      line-height: 1.6;
     }
 
+    /* Create View */
     .create-grid {
       max-width: 520px;
       margin: 0 auto;
     }
 
     .section-title {
-      font-size: 22px;
-      font-weight: 700;
-      margin-bottom: 6px;
-      letter-spacing: -0.02em;
+      font-size: 24px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      letter-spacing: -0.025em;
     }
 
     .section-subtitle {
       font-size: 14px;
       color: var(--text-muted);
-      margin-bottom: 24px;
-      line-height: 1.55;
+      margin-bottom: 26px;
+      line-height: 1.6;
     }
 
     .form-group {
-      margin-bottom: 18px;
+      margin-bottom: 20px;
     }
 
     .form-group label {
       display: block;
       font-size: 13.5px;
       font-weight: 600;
-      margin-bottom: 6px;
+      margin-bottom: 7px;
       color: #334155;
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    .input-suffix {
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      pointer-events: none;
     }
 
     .form-control {
       width: 100%;
-      padding: 13px 16px;
-      border-radius: 12px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
       border: 1.5px solid var(--border);
-      font-size: 15px;
+      font-size: 15.5px;
+      font-weight: 600;
       color: var(--text);
       background: #fff;
       transition: all 0.2s ease;
+    }
+
+    .form-control.has-suffix {
+      padding-right: 58px;
     }
 
     .form-control:focus {
@@ -274,15 +406,15 @@
     }
 
     .quick-amounts {
-      display: flex;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
       gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 8px;
+      margin-top: 10px;
     }
 
     .quick-btn {
-      padding: 6px 12px;
-      border-radius: 8px;
+      padding: 8px 6px;
+      border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface-soft);
       font-size: 12.5px;
@@ -295,33 +427,38 @@
     .quick-btn:hover {
       border-color: var(--primary);
       color: var(--primary);
-      background: var(--primary-light);
+      background: var(--primary-soft);
+      transform: translateY(-1px);
     }
 
     .btn-primary {
       width: 100%;
-      padding: 14px 20px;
-      border-radius: 12px;
+      padding: 15px 22px;
+      border-radius: var(--radius-md);
       border: none;
-      background: linear-gradient(135deg, #0f62fe, #2563eb);
+      background: linear-gradient(135deg, #0f62fe 0%, #2563eb 100%);
       color: #fff;
       font-size: 15px;
       font-weight: 700;
       cursor: pointer;
       transition: all 0.2s ease;
-      box-shadow: 0 8px 20px rgba(15, 98, 254, 0.22);
-      margin-top: 8px;
+      box-shadow: 0 10px 24px -6px rgba(15, 98, 254, 0.45);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
     }
 
     .btn-primary:hover {
       transform: translateY(-1px);
-      background: linear-gradient(135deg, #0043ce, #1d4ed8);
+      background: linear-gradient(135deg, #0043ce 0%, #1d4ed8 100%);
+      box-shadow: 0 14px 28px -6px rgba(15, 98, 254, 0.5);
     }
 
     .btn-secondary {
       width: 100%;
-      padding: 11px 16px;
-      border-radius: 10px;
+      padding: 12px 16px;
+      border-radius: 11px;
       border: 1px solid var(--border);
       background: #fff;
       color: var(--text);
@@ -329,6 +466,10 @@
       font-weight: 600;
       cursor: pointer;
       transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
     }
 
     .btn-secondary:hover {
@@ -336,17 +477,18 @@
       border-color: #cbd5e1;
     }
 
+    /* Payment Grid */
     .payment-grid {
       display: grid;
-      grid-template-columns: 360px 1fr;
-      gap: 32px;
+      grid-template-columns: 368px 1fr;
+      gap: 34px;
       align-items: start;
     }
 
     .qr-panel {
-      background: linear-gradient(180deg, #f8fbff 0%, #eff6ff 100%);
-      border: 1px solid #dbeafe;
-      border-radius: 16px;
+      background: linear-gradient(180deg, #f8fbff 0%, #eef5ff 100%);
+      border: 1px solid #d8e7ff;
+      border-radius: var(--radius-lg);
       padding: 24px 20px;
       text-align: center;
     }
@@ -354,85 +496,128 @@
     .bank-chip {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       background: #fff;
-      border: 1px solid #dbeafe;
-      padding: 6px 14px;
+      border: 1px solid #cfe0ff;
+      padding: 6px 15px;
       border-radius: 999px;
       font-size: 12.5px;
       font-weight: 700;
       color: var(--primary);
-      margin-bottom: 14px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(15, 98, 254, 0.08);
     }
 
     .qr-frame {
+      position: relative;
       background: #fff;
-      padding: 14px;
-      border-radius: 14px;
+      padding: 16px;
+      border-radius: 18px;
       display: inline-block;
-      box-shadow: 0 8px 24px rgba(15, 98, 254, 0.1);
+      box-shadow: 0 12px 30px -8px rgba(15, 98, 254, 0.18);
       border: 1px solid #e2e8f0;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    /* Khung góc quét QR */
+    .qr-corner {
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border-color: var(--primary);
+      border-style: solid;
+      pointer-events: none;
+    }
+    .qr-corner.tl { top: 8px; left: 8px; border-width: 3px 0 0 3px; border-radius: 6px 0 0 0; }
+    .qr-corner.tr { top: 8px; right: 8px; border-width: 3px 3px 0 0; border-radius: 0 6px 0 0; }
+    .qr-corner.bl { bottom: 8px; left: 8px; border-width: 0 0 3px 3px; border-radius: 0 0 0 6px; }
+    .qr-corner.br { bottom: 8px; right: 8px; border-width: 0 3px 3px 0; border-radius: 0 0 6px 0; }
+
+    /* Tia quét nhẹ */
+    .qr-scan-line {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(15, 98, 254, 0.65), transparent);
+      animation: scan 2.6s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes scan {
+      0% { top: 16px; opacity: 0.2; }
+      50% { top: calc(100% - 18px); opacity: 0.9; }
+      100% { top: 16px; opacity: 0.2; }
     }
 
     .qr-frame img {
-      width: 240px;
-      height: 240px;
+      width: 236px;
+      height: 236px;
       display: block;
       object-fit: contain;
     }
 
     .qr-caption {
       font-size: 13px;
-      color: var(--text-muted);
-      line-height: 1.5;
-      margin-bottom: 14px;
-    }
-
-    .info-panel h2 {
-      font-size: 19px;
-      font-weight: 700;
+      color: var(--text-secondary);
+      line-height: 1.55;
       margin-bottom: 16px;
     }
 
+    /* Info Panel */
+    .info-panel h2 {
+      font-size: 19px;
+      font-weight: 800;
+      margin-bottom: 16px;
+      letter-spacing: -0.02em;
+    }
+
     .amount-highlight {
-      background: var(--primary-light);
-      border: 1px solid #bfdbfe;
-      border-radius: 14px;
-      padding: 16px 20px;
+      background: linear-gradient(135deg, #edf4ff 0%, #e0eeff 100%);
+      border: 1px solid var(--primary-border);
+      border-radius: 16px;
+      padding: 18px 22px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       margin-bottom: 20px;
+      gap: 12px;
     }
 
     .amount-highlight span {
-      font-size: 13px;
+      font-size: 13.5px;
       color: #1e40af;
       font-weight: 600;
     }
 
     .amount-highlight strong {
-      font-size: 26px;
+      font-size: 28px;
       color: var(--primary);
       font-weight: 800;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.03em;
     }
 
     .info-list {
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 16px;
       overflow: hidden;
       margin-bottom: 18px;
+      background: #fff;
     }
 
     .info-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 13px 16px;
+      padding: 14px 18px;
       border-bottom: 1px solid var(--border);
       gap: 12px;
+      transition: background 0.15s ease;
+    }
+
+    .info-row:hover {
+      background: #fafcff;
     }
 
     .info-row:last-child {
@@ -442,7 +627,8 @@
     .info-label {
       font-size: 13px;
       color: var(--text-muted);
-      min-width: 120px;
+      min-width: 118px;
+      font-weight: 500;
     }
 
     .info-value-wrap {
@@ -461,15 +647,16 @@
 
     .info-value.code {
       color: var(--primary);
-      background: var(--primary-light);
-      padding: 4px 10px;
-      border-radius: 8px;
-      font-family: monospace;
-      font-size: 14.5px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      padding: 5px 11px;
+      border-radius: 9px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
     }
 
     .copy-btn {
-      padding: 5px 10px;
+      padding: 6px 11px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: #fff;
@@ -478,54 +665,70 @@
       font-weight: 600;
       cursor: pointer;
       transition: all 0.15s ease;
+      min-width: 78px;
+      text-align: center;
     }
 
     .copy-btn:hover {
       border-color: var(--primary);
       color: var(--primary);
-      background: var(--primary-light);
+      background: var(--primary-soft);
+    }
+
+    .copy-btn.copied {
+      border-color: var(--success-border);
+      background: var(--success-bg);
+      color: var(--success);
     }
 
     .note-box {
       background: #f8fafc;
+      border: 1px solid #e2e8f0;
       border-left: 4px solid var(--primary);
-      border-radius: 10px;
-      padding: 12px 14px;
+      border-radius: 12px;
+      padding: 13px 16px;
       font-size: 13px;
-      color: #475569;
-      line-height: 1.55;
+      color: var(--text-secondary);
+      line-height: 1.6;
       margin-bottom: 18px;
     }
 
-    .action-row {
-      display: flex;
-      gap: 12px;
+    .note-box code {
+      background: #e2e8f0;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--text);
     }
 
+    /* Success View */
     .success-view {
       text-align: center;
       max-width: 480px;
-      margin: 10px auto;
-      padding: 12px 0;
+      margin: 12px auto;
+      padding: 8px 0;
     }
 
     .success-icon {
-      width: 78px;
-      height: 78px;
+      width: 82px;
+      height: 82px;
       border-radius: 50%;
       background: var(--success-bg);
       color: var(--success);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 38px;
+      font-size: 40px;
       margin: 0 auto 20px;
-      border: 2px solid #a7f3d0;
+      border: 2px solid var(--success-border);
+      box-shadow: 0 12px 28px -8px rgba(5, 150, 105, 0.35);
     }
 
     .success-view h2 {
-      font-size: 24px;
+      font-size: 25px;
       font-weight: 800;
+      letter-spacing: -0.025em;
       margin-bottom: 8px;
     }
 
@@ -533,24 +736,25 @@
       font-size: 14.5px;
       color: var(--text-muted);
       line-height: 1.6;
-      margin-bottom: 22px;
+      margin-bottom: 24px;
     }
 
     .receipt-box {
       background: var(--surface-soft);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px 20px;
+      border-radius: 16px;
+      padding: 18px 22px;
       text-align: left;
-      margin-bottom: 22px;
+      margin-bottom: 24px;
     }
 
     .receipt-row {
       display: flex;
       justify-content: space-between;
-      padding: 8px 0;
+      padding: 9px 0;
       font-size: 14px;
       border-bottom: 1px dashed var(--border);
+      gap: 12px;
     }
 
     .receipt-row:last-child {
@@ -560,7 +764,7 @@
     .redirect-note {
       font-size: 13px;
       color: var(--text-muted);
-      margin-top: 12px;
+      margin-top: 14px;
     }
 
     .footer {
@@ -568,9 +772,10 @@
       font-size: 12.5px;
       color: var(--text-muted);
       text-align: center;
-      line-height: 1.6;
+      line-height: 1.65;
     }
 
+    /* Toast */
     .toast {
       position: fixed;
       bottom: 24px;
@@ -578,14 +783,14 @@
       transform: translateX(-50%) translateY(20px);
       background: #0f172a;
       color: #fff;
-      padding: 10px 18px;
+      padding: 11px 20px;
       border-radius: 999px;
       font-size: 13.5px;
       font-weight: 600;
       opacity: 0;
       pointer-events: none;
       transition: all 0.25s ease;
-      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.28);
       z-index: 999;
     }
 
@@ -595,15 +800,11 @@
     }
 
     @media (max-width: 820px) {
-      .payment-grid {
-        grid-template-columns: 1fr;
-      }
-      .view-section {
-        padding: 24px 18px;
-      }
-      .status-bar {
-        padding: 12px 18px;
-      }
+      .payment-grid { grid-template-columns: 1fr; gap: 24px; }
+      .view-section { padding: 24px 18px; }
+      .status-bar { padding: 12px 18px; }
+      .quick-amounts { grid-template-columns: repeat(2, 1fr); }
+      .step-divider { width: 18px; }
     }
   </style>
 </head>
@@ -611,18 +812,41 @@
 
   <header class="header">
     <div class="brand">
-      <div class="brand-icon">₫</div>
+      <div class="brand-icon">✦</div>
       <div class="brand-text">
         <h1>CỔNG THANH TOÁN SEPAY</h1>
         <p>Chuyển khoản ngân hàng QR tự động 24/7</p>
       </div>
     </div>
     <div class="security-badge">
-      <span>●</span> Xác thực tự động thời gian thực
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        <path d="m9 12 2 2 4-4"/>
+      </svg>
+      Xác thực tự động thời gian thực
     </div>
   </header>
 
   <main class="gateway-card">
+    <!-- Thanh tiến trình 3 bước -->
+    <div class="stepper">
+      <div class="step active" id="step1">
+        <span class="step-num">1</span>
+        <span>Khởi tạo</span>
+      </div>
+      <div class="step-divider"></div>
+      <div class="step" id="step2">
+        <span class="step-num">2</span>
+        <span>Quét mã QR</span>
+      </div>
+      <div class="step-divider"></div>
+      <div class="step" id="step3">
+        <span class="step-num">3</span>
+        <span>Hoàn tất</span>
+      </div>
+    </div>
+
+    <!-- Thanh trạng thái & đếm ngược -->
     <div id="statusBar" class="status-bar hidden">
       <div id="statusPill" class="status-pill waiting">
         <span class="pulse-dot"></span>
@@ -634,14 +858,17 @@
       </div>
     </div>
 
-    <!-- MÀN HÌNH ĐANG TẢI THÔNG TIN THANH TOÁN (HIỆN NGAY KHI TỪ WEB A CHUYỂN SANG) -->
+    <!-- MÀN HÌNH ĐANG TẢI THÔNG TIN THANH TOÁN -->
     <section id="loadingView" class="view-section loading-view hidden">
-      <div class="spinner"></div>
+      <div class="spinner-wrap">
+        <div class="spinner"></div>
+        <div class="spinner-inner">✦</div>
+      </div>
       <h2>Đang tải thông tin thanh toán...</h2>
       <p>Hệ thống đang khởi tạo mã QR SePay và đồng bộ cấu hình ngân hàng. Vui lòng chờ trong giây lát.</p>
     </section>
 
-    <!-- BƯỚC 1: TẠO GIAO DỊCH (CHỈ HIỆN KHI MỞ TRỰC TIẾP KHÔNG CÓ THAM SỐ URL) -->
+    <!-- BƯỚC 1: TẠO GIAO DỊCH (CHỈ HIỆN KHI MỞ TRỰC TIẾP) -->
     <section id="createView" class="view-section hidden">
       <div class="create-grid">
         <h2 class="section-title">Tạo giao dịch thanh toán</h2>
@@ -650,8 +877,11 @@
         </p>
 
         <div class="form-group">
-          <label for="inputAmount">Số tiền thanh toán (VND)</label>
-          <input type="number" id="inputAmount" class="form-control" placeholder="Ví dụ: 100000" min="1000" step="1000" value="100000" />
+          <label for="inputAmount">Số tiền thanh toán</label>
+          <div class="input-wrap">
+            <input type="number" id="inputAmount" class="form-control has-suffix" placeholder="Ví dụ: 100000" min="1000" step="1000" value="100000" />
+            <span class="input-suffix">VND</span>
+          </div>
           <div class="quick-amounts">
             <button type="button" class="quick-btn" onclick="setAmount(50000)">50.000₫</button>
             <button type="button" class="quick-btn" onclick="setAmount(100000)">100.000₫</button>
@@ -662,7 +892,7 @@
 
         <div class="form-group">
           <label for="inputOrderCode">Mã đơn hàng (để trống để tự tạo)</label>
-          <input type="text" id="inputOrderCode" class="form-control" placeholder="VD: DH20261221001" />
+          <input type="text" id="inputOrderCode" class="form-control" placeholder="VD: DH20261226001" />
         </div>
 
         <button class="btn-primary" onclick="startPayment()">
@@ -677,6 +907,11 @@
         <div class="qr-panel">
           <div class="bank-chip" id="bankChip">VietinBank</div>
           <div class="qr-frame">
+            <span class="qr-corner tl"></span>
+            <span class="qr-corner tr"></span>
+            <span class="qr-corner bl"></span>
+            <span class="qr-corner br"></span>
+            <div class="qr-scan-line"></div>
             <img id="qrImage" src="" alt="Mã QR SePay thanh toán" />
           </div>
           <p class="qr-caption">
@@ -712,21 +947,21 @@
               <span class="info-label">Số tài khoản</span>
               <div class="info-value-wrap">
                 <span class="info-value" id="displayBankNumber">0123456789</span>
-                <button class="copy-btn" onclick="copyText('displayBankNumber', 'Đã sao chép số tài khoản')">Sao chép</button>
+                <button class="copy-btn" onclick="copyText('displayBankNumber', this, 'Đã sao chép số tài khoản')">Sao chép</button>
               </div>
             </div>
             <div class="info-row">
               <span class="info-label">Số tiền</span>
               <div class="info-value-wrap">
                 <span class="info-value" id="displayRawAmount">100000</span>
-                <button class="copy-btn" onclick="copyText('displayRawAmount', 'Đã sao chép số tiền')">Sao chép</button>
+                <button class="copy-btn" onclick="copyText('displayRawAmount', this, 'Đã sao chép số tiền')">Sao chép</button>
               </div>
             </div>
             <div class="info-row">
               <span class="info-label">Nội dung CK</span>
               <div class="info-value-wrap">
                 <span class="info-value code" id="displayOrderCode">SEVQR DH000000</span>
-                <button class="copy-btn" onclick="copyText('displayOrderCode', 'Đã sao chép nội dung CK')">Sao chép</button>
+                <button class="copy-btn" onclick="copyText('displayOrderCode', this, 'Đã sao chép nội dung CK')">Sao chép</button>
               </div>
             </div>
           </div>
@@ -735,9 +970,7 @@
             <strong>Lưu ý bắt buộc:</strong> Vui lòng giữ nguyên cụm <strong>SEVQR</strong> ở đầu nội dung chuyển khoản và đúng số tiền để hệ thống SePay định tuyến giao dịch về sheet <code>BANKING</code> và xác nhận hoàn tất trong 1–3 giây.
           </div>
 
-          <div class="action-row">
-            <button type="button" class="btn-secondary" onclick="goBackHome()">← Quay về SmartClass60</button>
-          </div>
+          <button type="button" class="btn-secondary" onclick="goBackHome()">← Quay về SmartClass</button>
         </div>
       </div>
     </section>
@@ -765,7 +998,7 @@
         </div>
 
         <button class="btn-primary" onclick="returnToWebsiteA()">
-          ← Trở về SmartClass60
+          ← Trở về SmartClass
         </button>
         <p class="redirect-note">
           Tự động quay về trang chủ sau <strong id="redirectSec">5</strong> giây...
@@ -793,11 +1026,11 @@
       BANK_OWNER: 'NGUYEN VAN A',
       SEPAY_QR_BASE_URL: 'https://qr.sepay.vn/img',
       SEPAY_QR_TEMPLATE: 'compact',
-      SEPAY_REQUIRED_PREFIX: 'SEVQR', // Bắt buộc ở đầu nội dung CK cho VietinBank cá nhân/HKD
+      SEPAY_REQUIRED_PREFIX: 'SEVQR',
       PAYMENT_PREFIX: 'DH',
       TIMEOUT_MINUTES: 15,
       POLLING_INTERVAL_SEC: 3,
-      DEFAULT_RETURN_URL: 'https://www.smartclass60.com/',
+      DEFAULT_RETURN_URL: 'https://smart-class-g-i-t-n-h-c-sinh-omega.vercel.app/',
       HOTLINE_SUPPORT: '09xx.xxx.xxx'
     };
 
@@ -808,7 +1041,26 @@
     let redirectTimer = null;
     let remainingSeconds = 0;
 
-    // Hiện đúng 1 màn hình duy nhất, ẩn tất cả các màn hình còn lại
+    // Cập nhật thanh tiến trình 3 bước
+    function updateStepper(activeStep) {
+      const s1 = document.getElementById('step1');
+      const s2 = document.getElementById('step2');
+      const s3 = document.getElementById('step3');
+      [s1, s2, s3].forEach(el => el.classList.remove('active', 'done'));
+
+      if (activeStep === 1) {
+        s1.classList.add('active');
+      } else if (activeStep === 2) {
+        s1.classList.add('done');
+        s2.classList.add('active');
+      } else if (activeStep === 3) {
+        s1.classList.add('done');
+        s2.classList.add('done');
+        s3.classList.add('active');
+      }
+    }
+
+    // Hiện đúng 1 màn hình duy nhất
     function showOnlyView(viewId) {
       ['loadingView', 'createView', 'paymentView', 'successView'].forEach(id => {
         document.getElementById(id).classList.toggle('hidden', id !== viewId);
@@ -822,20 +1074,15 @@
       return c;
     }
 
-    // Đảm bảo nội dung CK luôn có "SEVQR " ở đầu (không bị lặp 2 lần)
+    // Đảm bảo nội dung CK luôn có "SEVQR " ở đầu (không lặp 2 lần)
     function buildTransferContent(rawCode) {
       const clean = String(rawCode || '').trim().toUpperCase();
       const prefix = CONFIG.SEPAY_REQUIRED_PREFIX;
-      if (clean.startsWith(prefix + ' ') || clean === prefix) {
-        return clean;
-      }
-      if (clean.startsWith(prefix)) {
-        return `${prefix} ${clean.slice(prefix.length).trim()}`;
-      }
+      if (clean.startsWith(prefix + ' ') || clean === prefix) return clean;
+      if (clean.startsWith(prefix)) return `${prefix} ${clean.slice(prefix.length).trim()}`;
       return `${prefix} ${clean}`;
     }
 
-    // Tải cấu hình mới nhất từ tab CAU_HINH qua Apps Script
     async function loadConfigFromSheet() {
       try {
         const res = await fetch(`${CONFIG.APPS_SCRIPT_URL}?action=config&_t=${Date.now()}`, { cache: 'no-store' });
@@ -866,7 +1113,6 @@
       return `${CONFIG.PAYMENT_PREFIX}${stamp}${rand}`;
     }
 
-    // Tạo URL ảnh QR SePay (lọc sạch dữ liệu để tránh vỡ ảnh)
     function buildSepayQrUrl(amount, transferContent) {
       const cleanAcc = String(CONFIG.BANK_NUMBER || '').replace(/\s+/g, '');
       const cleanBank = normalizeBankCode(CONFIG.BANK_CODE);
@@ -885,7 +1131,6 @@
       return `${baseUrl}?${params.toString()}`;
     }
 
-    // Tạo URL ảnh VietQR dự phòng khi SePay lỗi
     function buildVietQrFallbackUrl(amount, transferContent) {
       const bank = encodeURIComponent(normalizeBankCode(CONFIG.BANK_CODE));
       const acc = encodeURIComponent(String(CONFIG.BANK_NUMBER || '').replace(/\s+/g, ''));
@@ -912,7 +1157,6 @@
         amount
       };
 
-      // Cập nhật thông tin hiển thị
       document.getElementById('bankChip').textContent = CONFIG.BANK_NAME;
       document.getElementById('displayBankName').textContent = CONFIG.BANK_NAME;
       document.getElementById('displayBankOwner').textContent = CONFIG.BANK_OWNER;
@@ -921,15 +1165,14 @@
       document.getElementById('displayRawAmount').textContent = String(amount);
       document.getElementById('displayOrderCode').textContent = transferContent;
 
-      // Gán ảnh QR SePay + fallback sang VietQR nếu lỗi
       const qrImg = document.getElementById('qrImage');
       qrImg.onerror = function () {
-        qrImg.onerror = null; // tránh lặp vô hạn
+        qrImg.onerror = null;
         qrImg.src = buildVietQrFallbackUrl(amount, transferContent);
       };
       qrImg.src = buildSepayQrUrl(amount, transferContent);
 
-      // Chuyển màn hình sang QR thanh toán
+      updateStepper(2);
       showOnlyView('paymentView');
       document.getElementById('statusBar').classList.remove('hidden');
 
@@ -993,6 +1236,7 @@
     }
 
     function showSuccessScreen(timeText) {
+      updateStepper(3);
       setStatus('success', 'Thanh toán hoàn tất!');
       showOnlyView('successView');
       document.getElementById('receiptCode').textContent = currentOrder.transferContent;
@@ -1025,9 +1269,20 @@
       window.location.href = activeReturnUrl;
     }
 
-    function copyText(elementId, message) {
+    function copyText(elementId, btnEl, message) {
       const text = document.getElementById(elementId).textContent.trim();
-      navigator.clipboard.writeText(text).then(() => showToast(message));
+      navigator.clipboard.writeText(text).then(() => {
+        showToast(message);
+        if (btnEl) {
+          const oldText = btnEl.textContent;
+          btnEl.textContent = '✓ Đã chép';
+          btnEl.classList.add('copied');
+          setTimeout(() => {
+            btnEl.textContent = oldText;
+            btnEl.classList.remove('copied');
+          }, 1500);
+        }
+      });
     }
 
     function showToast(msg) {
@@ -1037,7 +1292,6 @@
       setTimeout(() => el.classList.remove('show'), 2400);
     }
 
-    // Khởi tạo NGAY LẬP TỨC: nếu URL có tham số từ Web A -> hiện màn hình "Đang tải thông tin thanh toán..." trước khi gọi API
     window.addEventListener('DOMContentLoaded', async () => {
       document.getElementById('supportHotline').textContent = CONFIG.HOTLINE_SUPPORT;
 
@@ -1050,7 +1304,7 @@
       const returnParam = params.get('return_url');
 
       if (amountParam && codeParam) {
-        // Hiện ngay màn hình tải, tuyệt đối không nháy form trang chủ
+        updateStepper(2);
         showOnlyView('loadingView');
         await loadConfigFromSheet();
 
@@ -1066,7 +1320,7 @@
         document.getElementById('inputOrderCode').value = codeParam.trim().toUpperCase();
         startPayment();
       } else {
-        // Mở trực tiếp trang chủ cổng thanh toán
+        updateStepper(1);
         showOnlyView('createView');
         await loadConfigFromSheet();
       }
