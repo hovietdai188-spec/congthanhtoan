@@ -1314,7 +1314,8 @@
         }
         if (accParam) CONFIG.BANK_NUMBER = String(accParam).replace(/\s+/g, '');
         if (nameParam) CONFIG.BANK_OWNER = nameParam;
-        if (returnParam) activeReturnUrl = returnParam;
+// Luôn luôn quay về đúng link Vercel mới, bỏ qua return_url cũ từ Web A gửi sang
+activeReturnUrl = 'https://smart-class-g-i-t-n-h-c-sinh-omega.vercel.app/';
 
         document.getElementById('inputAmount').value = Number(String(amountParam).replace(/[^\d]/g, ''));
         document.getElementById('inputOrderCode').value = codeParam.trim().toUpperCase();
